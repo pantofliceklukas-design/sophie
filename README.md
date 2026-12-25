@@ -1,1 +1,1 @@
-# sophie
+# Sophie Junior

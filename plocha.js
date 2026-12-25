@@ -1,0 +1,16 @@
+/* Ikonka na plochu + hraní bez internetu (jen ve webové verzi) */
+{const plocha=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone;
+try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+if('serviceWorker'in navigator){const mel=!!navigator.serviceWorker.controller,t0=Date.now();let nova=false;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nova&&!document.querySelector('#zapas,#zrcadlo,#varna,.okno')?location.reload():r.update().catch(()=>{})})}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!mel)return;if(Date.now()-t0<6000&&!document.querySelector('#zapas,#zrcadlo,#varna,.okno'))location.reload();else nova=true})}
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,mob=ios||/Android/i.test(navigator.userAgent);let vyzva=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();vyzva=e;document.getElementById('dej')?.removeAttribute('hidden')});
+let videl=false;try{videl=!!sessionStorage.getItem('plocha')}catch{}
+if(mob&&!plocha&&!videl){const d=document.createElement('div');d.id='instal';d.setAttribute('role','dialog');
+ const sd='<svg viewBox="0 0 24 24" fill="none" stroke="#2f7fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6v12h12V9h-2M12 15V3M8.5 6.5L12 3l3.5 3.5"/></svg>',pl='<svg viewBox="0 0 24 24" fill="none" stroke="#4a2a22" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',te='<svg viewBox="0 0 24 24" fill="#4a2a22"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>',sv='<svg viewBox="0 0 24 24" fill="#4a2a22"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+ const K=ios?[[sd,'Klepni v Safari na <b>Sdílet</b>. Když ho nevidíš, je schovaný pod třemi tečkami.'],[pl,'Sjeď níž a vyber <b>Přidat na plochu</b> (Add to Home Screen).'],[te.replace(te,`<img src="ikona-180.png" alt="">`),'Potvrď a hru otevři z ikonky.']]:[[sv,'Klepni v Chromu na tři tečky.'],[pl,'Vyber <b>Přidat na plochu</b>.'],['<img src="ikona-180.png" alt="">','Potvrď a hru otevři z ikonky.']];
+ d.innerHTML=`<div><img class="ik" src="ikona-512.png" alt=""><h2 class="obrys">Dej si Sophie na plochu</h2><button id="dej" class="velke" ${vyzva?'':'hidden'}><span class="obrys">Přidat na plochu</span></button><ol>${K.map(k=>`<li><i>${k[0]}</i><span>${k[1]}</span></li>`).join('')}</ol><p>Udělej to hned na začátku. ${ios?'Hra z ikonky má vlastní uloženou hru.':'Pak hraješ i bez internetu.'}</p><button class="tady">Hrát rovnou tady</button></div>`;
+ document.body.append(d);d.querySelector('.tady').onclick=()=>{try{sessionStorage.setItem('plocha','1')}catch{}d.remove()};
+ document.getElementById('dej').onclick=async()=>{if(!vyzva)return;vyzva.prompt();const r=await vyzva.userChoice;vyzva=null;if(r.outcome==='accepted')d.querySelector('ol').innerHTML='<li><span>Hotovo, najdeš ji na ploše.</span></li>'}}
+}
